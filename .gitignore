@@ -1,0 +1,14 @@
+# User uploads (keep folder tracked via .gitkeep)
+assets/uploads/*
+!assets/uploads/.gitkeep
+
+# Local environment & logs
+.env
+*.log
+*.tmp
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

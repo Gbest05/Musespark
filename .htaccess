@@ -1,0 +1,31 @@
+# Disable Directory Index Listings (Fixes 403 Forbidden listings of folders)
+Options -Indexes
+
+# Custom Error Handling using Rewrite Rules (Works on both Localhost subdirectories and Production domains)
+RewriteEngine On
+
+# 1. Redirect attempts to view directory contents without index.php to error.php (Fixes 403)
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteCond %{REQUEST_FILENAME}/index.php !-f
+RewriteRule ^(.*)$ error.php?code=403 [L]
+
+# 2. Fallback rewrite for 404 Not Found
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ error.php?code=404 [L,QSA]
+
+# 3. Fallback ErrorDocument for server errors (Relative path resolves correctly in both environments)
+ErrorDocument 500 error.php?code=500
+
+# Force HTTP (downgrade from HTTPS) on localhost/127.0.0.1 to bypass untrusted self-signed SSL certificate warnings
+RewriteCond %{HTTP_HOST} ^(localhost|127\.0\.0\.1) [NC]
+RewriteCond %{HTTPS} on
+RewriteRule ^(.*)$ http://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Force HTTPS SSL Connection on production domains (Bypassed on localhost)
+RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1) [NC]
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+
