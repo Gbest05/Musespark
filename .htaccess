@@ -22,10 +22,12 @@ RewriteCond %{HTTP_HOST} ^(localhost|127\.0\.0\.1) [NC]
 RewriteCond %{HTTPS} on
 RewriteRule ^(.*)$ http://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-# Force HTTPS SSL Connection on production domains (Bypassed on localhost)
+# Force HTTPS SSL Connection on production domains (Bypassed on localhost and internal health checks)
 RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1) [NC]
-RewriteCond %{HTTPS} off [OR]
-RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteCond %{HTTP_HOST} !^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+(:[0-9]+)?$
+RewriteCond %{HTTP_USER_AGENT} !Render [NC]
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
 RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
 

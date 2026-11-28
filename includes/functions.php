@@ -6,8 +6,10 @@ if (session_status() === PHP_SESSION_NONE) {
     // Configure secure session cookies
     ini_set('session.cookie_httponly', 1);
     ini_set('session.use_only_cookies', 1);
-    // If running under HTTPS (highly recommended for production), enable secure cookie
-    if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
+    // If running under HTTPS (directly or behind a reverse proxy like Render), enable secure cookie
+    $is_https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower($_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https');
+    if ($is_https) {
         ini_set('session.cookie_secure', 1);
     }
     session_start();
